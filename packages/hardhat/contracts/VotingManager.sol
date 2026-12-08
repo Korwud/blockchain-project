@@ -16,6 +16,7 @@ contract VotingManager {
     }
 
     struct Survey {
+        string name;
         bool ended;
     }
 
@@ -45,11 +46,21 @@ contract VotingManager {
     event VoteSubmitted(address indexed voter, uint indexed proposal);
 
 
+    // Function to get proposals count
+    function getProposalCount() public view
+            returns (uint count)
+    {
+        return proposals.length;
+    }
+
+
     // Constructor
-    constructor(string[] memory proposalNames) {
+    constructor(string memory surveyName, string[] memory proposalNames) {
         require(proposalNames.length > 0, "No proposals provided.");
 
         owner = msg.sender;
+
+        survey.name = surveyName;
 
         for (uint i = 0; i < proposalNames.length; i++) {
             proposals.push();

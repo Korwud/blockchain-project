@@ -7,10 +7,15 @@ import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
 const deployedContracts = {
   31337: {
     VotingManager: {
-      address: "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      address: "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
       abi: [
         {
           inputs: [
+            {
+              internalType: "string",
+              name: "surveyName",
+              type: "string",
+            },
             {
               internalType: "string[]",
               name: "proposalNames",
@@ -86,6 +91,19 @@ const deployedContracts = {
         },
         {
           inputs: [],
+          name: "getProposalCount",
+          outputs: [
+            {
+              internalType: "uint256",
+              name: "count",
+              type: "uint256",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [],
           name: "owner",
           outputs: [
             {
@@ -125,6 +143,11 @@ const deployedContracts = {
           inputs: [],
           name: "survey",
           outputs: [
+            {
+              internalType: "string",
+              name: "name",
+              type: "string",
+            },
             {
               internalType: "bool",
               name: "ended",
@@ -197,7 +220,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 1,
+      deployedOnBlock: 2,
     },
   },
 } as const;

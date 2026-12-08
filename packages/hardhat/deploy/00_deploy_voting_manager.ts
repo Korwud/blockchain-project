@@ -7,7 +7,10 @@ export default deployScript(
     await env.deploy("VotingManager", {
       account: deployer,
       artifact: artifacts.VotingManager,
-      args: [["Вариант 1", "Вариант 2", "Вариант 3"]],
+      args: [
+        "Какая цвет шерсти у котов самый интересный/красивый/милый?",
+        ["Белый", "Чёрный", "Рыжий", "Серый", "Пятнистый", "Черепаховый"],
+      ],
     });
   },
   {
