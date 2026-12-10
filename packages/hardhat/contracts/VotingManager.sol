@@ -116,10 +116,11 @@ contract VotingManager {
     }
 
 
+    
     // Function for closing the survey
     function closeSurvey() public isOwner isSurveyEnded {
-        survey.ended = true;
         checkWinnerProposal();
+        survey.ended = true;
     }
 
 
@@ -140,6 +141,7 @@ contract VotingManager {
         for (uint j = 0; j < proposals.length; j++) {
             if (proposals[j].voteCount == winnerVoteCount) {
                 winners.push();
+
                 Proposal storage winner = winners[winners.length - 1];
 
                 winner.name = proposals[j].name;
@@ -147,5 +149,29 @@ contract VotingManager {
                 winner.voters = proposals[j].voters;
             }
         }
+    }
+
+
+    // Function for getting winners count
+    function getWinnersCount() public view returns (uint) {
+        return winners.length;
+    }
+
+
+    // Function for getting winner information
+    function getWinner(uint index) public view returns (
+        string memory name,
+        uint voteCount,
+        address[] memory winnerVoters
+    ) {
+        require(index < winners.length, "Winner does not exist.");
+
+        Proposal storage winner = winners[index];
+
+        return (
+            winner.name,
+            winner.voteCount,
+            winner.voters
+        );
     }
 }

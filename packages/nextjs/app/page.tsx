@@ -120,6 +120,39 @@ const ProposalCard = ({
   );
 };
 
+type WinnerCardProps = {
+  index: number;
+};
+
+const WinnerCard = ({ index }: WinnerCardProps) => {
+  const { data, isLoading } = useScaffoldReadContract({
+    contractName: "VotingManager",
+    functionName: "getWinner",
+    args: [BigInt(index)],
+  });
+
+  const winner = data as readonly [string, bigint, readonly string[]] | undefined;
+
+  const name = winner?.[0] ?? "";
+  const votes = Number(winner?.[1] ?? 0n);
+
+  if (isLoading) {
+    return <p className="text-sm">Загрузка информации о победителе...</p>;
+  }
+
+  if (!winner) return null;
+
+  return (
+    <div className="p-3 rounded-lg bg-base-200">
+      <div className="flex justify-between items-center gap-3">
+        <strong>{name}</strong>
+
+        <span className="badge badge-success badge-outline">{votes} голосов</span>
+      </div>
+    </div>
+  );
+};
+
 const Home: NextPage = () => {
   const { address: connectedAddress, isConnected } = useAccount();
 
@@ -171,6 +204,14 @@ const Home: NextPage = () => {
     functionName: "checkParticipatorChoice",
     args: [connectedAddress!],
   });
+
+  // Получение количества победителей из смарт-контракта
+  const { data: winnersCountData } = useScaffoldReadContract({
+    contractName: "VotingManager",
+    functionName: "getWinnersCount",
+  });
+
+  const winnersCount = Number(winnersCountData ?? 0n);
 
   // Подготовка функции отправки транзакций
   const { writeContractAsync, isMining } = useScaffoldWriteContract({
@@ -267,13 +308,6 @@ const Home: NextPage = () => {
       setTxMessage(error instanceof Error ? error.message : "Не удалось завершить опрос.");
     }
   };
-
-  // Определение победителей по результатам голосования
-  const maxVotes = Math.max(0, ...Object.values(voteCounts));
-
-  const winners = Object.entries(voteCounts)
-    .filter(([votes]) => Number(votes) === maxVotes && maxVotes > 0)
-    .map(([index]) => Number(index));
 
   return (
     <main className="min-h-screen bg-base-200 px-4 py-10">
@@ -389,20 +423,16 @@ const Home: NextPage = () => {
               <span className="text-3xl font-bold text-primary">{totalVotes}</span>
             </div>
 
-            {isSurveyEnded && maxVotes > 0 && (
+            {isSurveyEnded && winnersCount > 0 && (
               <div className="alert alert-success">
-                <div>
-                  <strong>{winners.length > 1 ? "Победители:" : "Победитель:"}</strong>
+                <div className="w-full space-y-3">
+                  <strong>{winnersCount > 1 ? "Победители:" : "Победитель:"}</strong>
 
-                  <ul className="list-disc list-inside mt-1">
-                    {winners.map(index => (
-                      <li key={index}>
-                        {proposalNames[index] ?? `Вариант ${index + 1}`}
-                        {" - "}
-                        {voteCounts[index]} голосов
-                      </li>
+                  <div className="space-y-2 mt-3">
+                    {Array.from({ length: winnersCount }, (_, index) => (
+                      <WinnerCard key={index} index={index} />
                     ))}
-                  </ul>
+                  </div>
                 </div>
               </div>
             )}
